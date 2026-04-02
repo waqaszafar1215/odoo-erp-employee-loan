@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hr_employee_loan_btn" model="ir.ui.view">
+        <field name="name">hr.employee.form.loan.btn</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="%(employee_loan_views.action_employee_loan)d"
+                        type="action"
+                        class="oe_stat_button"
+                        icon="fa-money">
+                    <field name="id" invisible="1"/>
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Loans</span>
+                    </div>
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>

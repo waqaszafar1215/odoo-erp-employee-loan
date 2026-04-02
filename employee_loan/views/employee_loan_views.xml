@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ── LOAN FORM VIEW ── -->
+    <record id="view_employee_loan_form" model="ir.ui.view">
+        <field name="name">employee.loan.form</field>
+        <field name="model">employee.loan</field>
+        <field name="arch" type="xml">
+            <form string="Employee Loan">
+                <header>
+                    <button name="action_confirm"  string="Confirm"     type="object" class="oe_highlight" states="draft"/>
+                    <button name="action_approve"  string="Approve"     type="object" class="oe_highlight" states="confirm" groups="base.group_system"/>
+                    <button name="action_refuse"   string="Refuse"      type="object" states="confirm,approved" groups="base.group_system"/>
+                    <button name="action_close"    string="Mark Closed" type="object" states="approved"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object" states="confirm,refused"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirm,approved,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Employee Details">
+                            <field name="employee_id"/>
+                            <field name="department_id"/>
+                            <field name="loan_type"/>
+                            <field name="date_request"/>
+                        </group>
+                        <group string="Loan Details">
+                            <field name="loan_amount"/>
+                            <field name="installment"/>
+                            <field name="installment_amount"/>
+                            <field name="date_start"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <group string="Reason">
+                        <field name="reason" nolabel="1" placeholder="Reason for loan/advance request..."/>
+                    </group>
+
+                    <!-- Summary bar -->
+                    <group string="Summary" attrs="{'invisible': [('state','=','draft')]}">
+                        <group>
+                            <field name="loan_amount" string="Total Loan"/>
+                            <field name="total_paid"  string="Total Paid"/>
+                        </group>
+                        <group>
+                            <field name="balance" string="Outstanding Balance"/>
+                        </group>
+                    </group>
+
+                    <!-- Repayment schedule -->
+                    <notebook attrs="{'invisible': [('state','not in',['approved','closed'])]}">
+                        <page string="Repayment Schedule">
+                            <field name="loan_line_ids" readonly="1">
+                                <list string="Repayment Lines"
+                                      decoration-success="paid == True"
+                                      decoration-muted="paid == False">
+                                    <field name="sequence" string="#"/>
+                                    <field name="date" string="Due Date"/>
+                                    <field name="amount"/>
+                                    <field name="paid"/>
+                                    <field name="paid_date"/>
+                                    <button name="action_mark_paid"   string="Mark Paid"   type="object" icon="fa-check"  attrs="{'invisible': [('paid','=',True)]}"/>
+                                    <button name="action_mark_unpaid" string="Mark Unpaid" type="object" icon="fa-times"  attrs="{'invisible': [('paid','=',False)]}"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- ── LOAN LIST VIEW ── -->
+    <record id="view_employee_loan_list" model="ir.ui.view">
+        <field name="name">employee.loan.list</field>
+        <field name="model">employee.loan</field>
+        <field name="arch" type="xml">
+            <list string="Employee Loans"
+                  decoration-success="state=='closed'"
+                  decoration-warning="state=='confirm'"
+                  decoration-danger="state=='refused'"
+                  decoration-info="state=='approved'">
+                <field name="name"/>
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <field name="loan_type"/>
+                <field name="loan_amount"/>
+                <field name="installment"/>
+                <field name="date_request"/>
+                <field name="date_start"/>
+                <field name="balance"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ── LOAN SEARCH VIEW ── -->
+    <record id="view_employee_loan_search" model="ir.ui.view">
+        <field name="name">employee.loan.search</field>
+        <field name="model">employee.loan</field>
+        <field name="arch" type="xml">
+            <search string="Search Loans">
+                <field name="name"/>
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <separator/>
+                <filter string="My Loans"     name="my_loans"  domain="[('employee_id.user_id','=',uid)]"/>
+                <filter string="Draft"        name="draft"     domain="[('state','=','draft')]"/>
+                <filter string="Confirmed"    name="confirmed" domain="[('state','=','confirm')]"/>
+                <filter string="Approved"     name="approved"  domain="[('state','=','approved')]"/>
+                <filter string="Closed"       name="closed"    domain="[('state','=','closed')]"/>
+                <separator/>
+                <filter string="Loan"         name="loan"      domain="[('loan_type','=','loan')]"/>
+                <filter string="Advance"      name="advance"   domain="[('loan_type','=','advance')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Employee"   name="grp_emp"  context="{'group_by':'employee_id'}"/>
+                    <filter string="Department" name="grp_dept" context="{'group_by':'department_id'}"/>
+                    <filter string="Status"     name="grp_state" context="{'group_by':'state'}"/>
+                    <filter string="Type"       name="grp_type" context="{'group_by':'loan_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ── KANBAN VIEW ── -->
+    <record id="view_employee_loan_kanban" model="ir.ui.view">
+        <field name="name">employee.loan.kanban</field>
+        <field name="model">employee.loan</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_kanban_small_column">
+                <field name="name"/>
+                <field name="employee_id"/>
+                <field name="loan_amount"/>
+                <field name="balance"/>
+                <field name="loan_type"/>
+                <field name="state"/>
+                <field name="currency_id"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card oe_kanban_global_click">
+                            <div class="oe_kanban_content">
+                                <strong><field name="name"/></strong>
+                                <div><field name="employee_id"/></div>
+                                <div>
+                                    <span class="badge rounded-pill bg-info">
+                                        <t t-if="record.loan_type.raw_value == 'advance'">Advance</t>
+                                        <t t-else="">Loan</t>
+                                    </span>
+                                </div>
+                                <div class="mt-2">
+                                    <strong>Amount: </strong>
+                                    <field name="loan_amount" widget="monetary"/>
+                                </div>
+                                <div>
+                                    <strong>Balance: </strong>
+                                    <field name="balance" widget="monetary"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ── ACTIONS ── -->
+    <record id="action_employee_loan" model="ir.actions.act_window">
+        <field name="name">Loans &amp; Advances</field>
+        <field name="res_model">employee.loan</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="view_employee_loan_search"/>
+        <field name="context">{'search_default_approved': 1}</field>
+    </record>
+
+    <record id="action_employee_loan_all" model="ir.actions.act_window">
+        <field name="name">All Loans</field>
+        <field name="res_model">employee.loan</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="view_employee_loan_search"/>
+    </record>
+
+    <record id="action_employee_loan_pending" model="ir.actions.act_window">
+        <field name="name">Pending Approval</field>
+        <field name="res_model">employee.loan</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state','=','confirm')]</field>
+    </record>
+
+</odoo>

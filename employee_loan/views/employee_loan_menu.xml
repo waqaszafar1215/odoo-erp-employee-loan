@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_employee_loan_root"
+              name="Loans &amp; Advances"
+              parent="hr.menu_hr_root"
+              sequence="99"/>
+
+    <menuitem id="menu_employee_loan_main"
+              name="Loans &amp; Advances"
+              parent="menu_employee_loan_root"
+              action="employee_loan_views.action_employee_loan"
+              sequence="10"/>
+
+    <menuitem id="menu_employee_loan_pending"
+              name="Pending Approval"
+              parent="menu_employee_loan_root"
+              action="employee_loan_views.action_employee_loan_pending"
+              sequence="20"
+              groups="base.group_system"/>
+
+    <menuitem id="menu_employee_loan_all"
+              name="All Loans"
+              parent="menu_employee_loan_root"
+              action="employee_loan_views.action_employee_loan_all"
+              sequence="30"
+              groups="base.group_system"/>
+
+</odoo>

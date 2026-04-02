@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_employee_loan_user,employee.loan user,model_employee_loan,base.group_user,1,1,1,0
+access_employee_loan_manager,employee.loan manager,model_employee_loan,base.group_system,1,1,1,1
+access_employee_loan_line_user,employee.loan.line user,model_employee_loan_line,base.group_user,1,1,1,0
+access_employee_loan_line_manager,employee.loan.line manager,model_employee_loan_line,base.group_system,1,1,1,1
